@@ -4,17 +4,19 @@ import com.Job_Tracker.job_tracker.dto.JobApplicationRequestDto;
 import com.Job_Tracker.job_tracker.dto.JobApplicationResponseDto;
 import com.Job_Tracker.job_tracker.entity.ApplicationStatus;
 import com.Job_Tracker.job_tracker.exception.ResourceNotFoundException;
-import com.Job_Tracker.job_tracker.security.JwtAuthFilter;
+import com.Job_Tracker.job_tracker.security.CustomUserDetailsService;
+import com.Job_Tracker.job_tracker.security.JwtUtil;
+import com.Job_Tracker.job_tracker.security.SecurityConfig;
 import com.Job_Tracker.job_tracker.service.JobApplicationService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-//import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 
@@ -23,17 +25,23 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(JobApplicationController.class)
+@Import(SecurityConfig.class)
 class JobApplicationControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
+
     @MockitoBean
     private JobApplicationService applicationService;
 
+    // Dependencies of the real JwtAuthFilter, mocked so the filter itself can load
     @MockitoBean
-    private JwtAuthFilter jwtAuthFilter;
+    private JwtUtil jwtUtil;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @Test
     @WithMockUser
@@ -77,7 +85,7 @@ class JobApplicationControllerTest {
 
         mockMvc.perform(post("/api/applications")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1));
     }
@@ -91,7 +99,7 @@ class JobApplicationControllerTest {
 
         mockMvc.perform(post("/api/applications")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
     }
 
