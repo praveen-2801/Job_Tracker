@@ -1,0 +1,12 @@
+# Backend (Java/Maven)
+job-tracker-backend/target/
+job-tracker-backend/.idea/
+job-tracker-backend/*.iml
+
+# Frontend (Node/React) — for when you create it
+job-tracker-frontend/node_modules/
+job-tracker-frontend/dist/
+job-tracker-frontend/.idea/
+
+# General
+.DS_Store
