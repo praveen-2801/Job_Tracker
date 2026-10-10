@@ -1,9 +1,9 @@
 import { Navigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { isSessionValid } from '../auth/session';
 
 function ProtectedRoute({ children }) {
-    const token = localStorage.getItem('token');
-    if (!token) {
+    if (!isSessionValid()) {
         return <Navigate to="/login" replace />;
     }
     return children;

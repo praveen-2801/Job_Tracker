@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axiosConfig';
+import { setToken } from '../auth/session';
 
 function Login() {
     const [username, setUsername] = useState('');
@@ -8,6 +9,8 @@ function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const sessionEnded = searchParams.get('expired') === '1';
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -15,7 +18,7 @@ function Login() {
         setLoading(true);
         try {
             const response = await api.post('/auth/login', { username, password });
-            localStorage.setItem('token', response.data.token);
+            setToken(response.data.token);
             navigate('/dashboard');
         } catch (err) {
             console.error(err);
@@ -29,6 +32,9 @@ function Login() {
         <div className="auth-page">
             <div className="auth-card">
                 <h2>Welcome back</h2>
+                {sessionEnded && !error && (
+                    <div className="info-banner">Your session ended. Please sign in again.</div>
+                )}
                 {error && <div className="error-banner">{error}</div>}
                 <form onSubmit={handleSubmit}>
                     <div className="field-group">

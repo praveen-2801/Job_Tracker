@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../api/axiosConfig';
+import {setToken} from "../auth/session.js";
 
 function Register() {
     const [username, setUsername] = useState('');
@@ -15,7 +16,7 @@ function Register() {
         setLoading(true);
         try {
             const response = await api.post('/auth/register', { username, password });
-            localStorage.setItem('token', response.data.token);
+            setToken(response.data.token);
             navigate('/dashboard');
         } catch (err) {
             console.error(err);

@@ -3,6 +3,7 @@ package com.Job_Tracker.job_tracker.service;
 
 import com.Job_Tracker.job_tracker.dto.JobApplicationResponseDto;
 import com.Job_Tracker.job_tracker.dto.JobApplicationRequestDto;
+import com.Job_Tracker.job_tracker.dto.JobApplicationUpdateRequestDto;
 import com.Job_Tracker.job_tracker.entity.*;
 import com.Job_Tracker.job_tracker.exception.InvalidStatusTransitionException;
 import com.Job_Tracker.job_tracker.exception.ResourceNotFoundException;
@@ -24,7 +25,9 @@ public class JobApplicationService {
     public JobApplicationResponseDto create(JobApplicationRequestDto dto) {
         Company company = companyRepository.findById(dto.getCompanyId())
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found: " + dto.getCompanyId()));
-
+        if (dto.getStatus() != ApplicationStatus.APPLIED) {
+            throw new InvalidStatusTransitionException("New applications must start with the Applied status");
+        }
         JobApplication application = new JobApplication();
         application.setCompany(company);
         application.setRoleTitle(dto.getRoleTitle());
@@ -55,18 +58,17 @@ public class JobApplicationService {
         return applications.map(this::toResponseDto);
     }
 
-    public JobApplicationResponseDto update(Long id, JobApplicationRequestDto dto) {
+    public JobApplicationResponseDto update(Long id, JobApplicationUpdateRequestDto dto) {
         JobApplication application = applicationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found: " + id));
 
-        if(dto.getStatus() != application.getStatus() && !application.canTransitionTo(dto.getStatus())) {
-            throw new InvalidStatusTransitionException("Cannot transition to " + application.getStatus() + " to " + dto.getStatus());
+        ApplicationStatus current = application.getStatus();
+        if (dto.getStatus() != current && !application.canTransitionTo(dto.getStatus())) {
+            throw new InvalidStatusTransitionException(
+                    "Cannot change status from " + current + " to " + dto.getStatus());
         }
 
-        Company company = companyRepository.findById(dto.getCompanyId())
-                .orElseThrow(() -> new ResourceNotFoundException("Company not found: " + dto.getCompanyId()));
-
-        application.setCompany(company);
+        // The company is intentionally never touched here.
         application.setRoleTitle(dto.getRoleTitle());
         application.setStatus(dto.getStatus());
         application.setAppliedDate(dto.getAppliedDate());

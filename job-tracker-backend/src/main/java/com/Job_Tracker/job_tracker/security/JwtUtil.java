@@ -1,7 +1,9 @@
 package com.Job_Tracker.job_tracker.security;
 
 import io.jsonwebtoken.Jwts;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+
 import javax.crypto.SecretKey;
 import java.util.Date;
 
@@ -9,13 +11,15 @@ import java.util.Date;
 public class JwtUtil {
 
     private final SecretKey key = Jwts.SIG.HS256.key().build();
-    private final long expirationMs = 86400000; // 24 hours
+
+    @Value("${app.jwt.expiration-minutes:30}")
+    private long expirationMinutes;
 
     public String generateToken(String username) {
         return Jwts.builder()
                 .subject(username)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expirationMs))
+                .expiration(new Date(System.currentTimeMillis() + expirationMinutes * 60_000))
                 .signWith(key)
                 .compact();
     }

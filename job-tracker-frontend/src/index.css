@@ -224,3 +224,52 @@ body {
   background: white;
   border-radius: 10px;
 }
+
+.form-container input:disabled,
+.form-container select:disabled {
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+.field-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.info-banner {
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.session-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  animation: session-fade 0.2s ease;
+}
+
+.session-dialog {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  width: min(92vw, 380px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  animation: session-pop 0.22s ease;
+}
+
+.session-dialog h3 { margin: 0 0 0.5rem; }
+.session-dialog p { margin: 0 0 1.25rem; color: #4b5563; }
+.session-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+
+@keyframes session-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes session-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }

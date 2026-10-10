@@ -3,6 +3,7 @@ package com.Job_Tracker.job_tracker.controller;
 
 import com.Job_Tracker.job_tracker.dto.JobApplicationRequestDto;
 import com.Job_Tracker.job_tracker.dto.JobApplicationResponseDto;
+import com.Job_Tracker.job_tracker.dto.JobApplicationUpdateRequestDto;
 import com.Job_Tracker.job_tracker.entity.ApplicationStatus;
 import com.Job_Tracker.job_tracker.service.JobApplicationService;
 import jakarta.validation.Valid;
@@ -39,7 +40,7 @@ public class JobApplicationController {
 
     @PutMapping("/{id}")
     public ResponseEntity<JobApplicationResponseDto> update(@PathVariable Long id,
-                                                            @Valid @RequestBody JobApplicationRequestDto dto) {
+                                                            @Valid @RequestBody JobApplicationUpdateRequestDto dto) {
         return ResponseEntity.ok(applicationService.update(id, dto));
     }
 

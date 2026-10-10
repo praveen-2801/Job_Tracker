@@ -1,12 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { clearToken, isSessionValid } from '../auth/session';
 
 function Navbar() {
     const navigate = useNavigate();
-    const isLoggedIn = !!localStorage.getItem('token');
+    const isLoggedIn = isSessionValid();
 
     const handleLogout = () => {
-        localStorage.removeItem('token');
-        navigate('/login');
+        clearToken();
+        navigate('/login', { replace: true });
     };
 
     return (
