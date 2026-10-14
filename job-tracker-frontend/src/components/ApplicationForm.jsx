@@ -1,23 +1,7 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import api from '../api/axiosConfig';
-
-const STATUS_LABELS = {
-    APPLIED: 'Applied',
-    INTERVIEWING: 'Interviewing',
-    OFFER: 'Offer',
-    REJECTED: 'Rejected',
-    WITHDRAWN: 'Withdrawn',
-};
-
-// Mirrors JobApplication.canTransitionTo() on the backend.
-const ALLOWED_TRANSITIONS = {
-    APPLIED: ['INTERVIEWING', 'REJECTED', 'WITHDRAWN'],
-    INTERVIEWING: ['OFFER', 'REJECTED', 'WITHDRAWN'],
-    OFFER: ['WITHDRAWN'],
-    REJECTED: [],
-    WITHDRAWN: [],
-};
+import { ALLOWED_TRANSITIONS, STATUS_LABELS } from '../constants';
 
 function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onCompanyCreated }) {
     const isEdit = Boolean(existingApp);
@@ -36,13 +20,13 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
     const [error, setError] = useState('');
     const [saving, setSaving] = useState(false);
 
-    // Workflow: edits can only move forward along allowed transitions.
+    // Workflow: an application only moves along the allowed transitions.
     const nextStatuses = isEdit ? (ALLOWED_TRANSITIONS[existingApp.status] ?? []) : [];
     const statusOptions = isEdit ? [existingApp.status, ...nextStatuses] : ['APPLIED'];
     const isClosed = isEdit && nextStatuses.length === 0;
 
     let statusHint = 'New applications always start as Applied.';
-    if (isEdit && isClosed) {
+    if (isClosed) {
         statusHint = "This application is closed, so its status can't change.";
     } else if (isEdit) {
         statusHint = `Next steps: ${nextStatuses.map((s) => STATUS_LABELS[s]).join(', ')}.`;
@@ -79,7 +63,7 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
             setNewCompanyWebsite('');
         } catch (err) {
             console.error(err);
-            setCompanyError('Could not create company. Please try again.');
+            setCompanyError('Could not create the company. Please try again.');
         } finally {
             setCreatingCompany(false);
         }
@@ -90,7 +74,7 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
         setError('');
 
         if (!isEdit && !companyId) {
-            setError('Please select a company, or add a new one first');
+            setError('Choose a company, or add a new one first.');
             return;
         }
 
@@ -106,15 +90,14 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
             await onSaved();
         } catch (err) {
             console.error(err);
-            setError(err.response?.data?.message || 'Could not save application');
+            setError(err.response?.data?.message || 'Could not save the application.');
         } finally {
             setSaving(false);
         }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="form-container">
-            <h3>{isEdit ? 'Edit Application' : 'New Application'}</h3>
+        <form onSubmit={handleSubmit}>
             {error && <div className="error-banner">{error}</div>}
 
             <div className="field-group">
@@ -123,43 +106,54 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
                     <>
                         <input id="company" type="text" value={existingApp.companyName} disabled readOnly />
                         <p className="field-hint">
-                            The company can&apos;t be changed after an application is created. Add a new
-                            application to apply to a different company.
+                            The company can&apos;t be changed after an application is created. To apply to a
+                            different company, add a new application.
                         </p>
                     </>
                 ) : !isNewCompany ? (
                     <select id="company" value={companyId} onChange={handleCompanySelectChange} required>
-                        <option value="">Select company</option>
+                        <option value="">Select a company</option>
                         {companies.map((c) => (
                             <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
-                        <option value="NEW">+ Add new company</option>
+                        <option value="NEW">+ Add a new company</option>
                     </select>
                 ) : (
                     <div className="new-company-box">
                         {companyError && <div className="error-banner">{companyError}</div>}
-                        <input
-                            type="text"
-                            placeholder="New company name"
-                            value={newCompanyName}
-                            onChange={(e) => setNewCompanyName(e.target.value)}
-                            style={{ marginBottom: '0.5rem' }}
-                        />
-                        <input
-                            type="text"
-                            placeholder="Website (optional)"
-                            value={newCompanyWebsite}
-                            onChange={(e) => setNewCompanyWebsite(e.target.value)}
-                            style={{ marginBottom: '0.5rem' }}
-                        />
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            <button type="button" className="btn-primary" style={{ width: 'auto' }}
-                                    onClick={handleCreateCompany} disabled={creatingCompany}>
-                                {creatingCompany ? 'Creating...' : 'Create Company'}
-                            </button>
-                            <button type="button" className="btn-secondary"
-                                    onClick={() => { setIsNewCompany(false); setCompanyError(''); }}>
+                        <div className="field-group">
+                            <input
+                                type="text"
+                                placeholder="Company name"
+                                aria-label="Company name"
+                                value={newCompanyName}
+                                onChange={(e) => setNewCompanyName(e.target.value)}
+                            />
+                        </div>
+                        <div className="field-group">
+                            <input
+                                type="text"
+                                placeholder="Website (optional)"
+                                aria-label="Company website"
+                                value={newCompanyWebsite}
+                                onChange={(e) => setNewCompanyWebsite(e.target.value)}
+                            />
+                        </div>
+                        <div className="form-actions" style={{ marginTop: 0 }}>
+                            <button
+                                type="button"
+                                className="btn-secondary"
+                                onClick={() => { setIsNewCompany(false); setCompanyError(''); }}
+                            >
                                 Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-primary"
+                                onClick={handleCreateCompany}
+                                disabled={creatingCompany}
+                            >
+                                {creatingCompany ? 'Creating…' : 'Create company'}
                             </button>
                         </div>
                     </div>
@@ -167,39 +161,54 @@ function ApplicationForm({ existingApp = null, companies, onSaved, onCancel, onC
             </div>
 
             <div className="field-group">
-                <label htmlFor="roleTitle">Role title</label>
-                <input id="roleTitle" type="text" value={roleTitle}
-                       onChange={(e) => setRoleTitle(e.target.value)} required />
+                <label htmlFor="roleTitle">Role</label>
+                <input
+                    id="roleTitle"
+                    type="text"
+                    value={roleTitle}
+                    onChange={(e) => setRoleTitle(e.target.value)}
+                    required
+                />
             </div>
 
-            <div className="field-group">
-                <label htmlFor="status">Status</label>
-                <select id="status" value={status} onChange={(e) => setStatus(e.target.value)}
-                        disabled={!isEdit || isClosed}>
-                    {statusOptions.map((s) => (
-                        <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                    ))}
-                </select>
-                <p className="field-hint">{statusHint}</p>
+            <div className="row-2">
+                <div className="field-group">
+                    <label htmlFor="status">Status</label>
+                    <select
+                        id="status"
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        disabled={!isEdit || isClosed}
+                    >
+                        {statusOptions.map((s) => (
+                            <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                        ))}
+                    </select>
+                </div>
+                <div className="field-group">
+                    <label htmlFor="appliedDate">Applied date</label>
+                    <input
+                        id="appliedDate"
+                        type="date"
+                        value={appliedDate}
+                        onChange={(e) => setAppliedDate(e.target.value)}
+                        required
+                    />
+                </div>
             </div>
-
-            <div className="field-group">
-                <label htmlFor="appliedDate">Applied date</label>
-                <input id="appliedDate" type="date" value={appliedDate}
-                       onChange={(e) => setAppliedDate(e.target.value)} required />
-            </div>
+            <p className="field-hint" style={{ marginTop: -8, marginBottom: 16 }}>{statusHint}</p>
 
             <div className="field-group">
                 <label htmlFor="notes">Notes</label>
                 <textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
             </div>
 
-            <div style={{ display: 'flex', gap: '0.6rem' }}>
-                <button type="submit" className="btn-primary" style={{ width: 'auto' }} disabled={saving}>
-                    {saving ? 'Saving...' : isEdit ? 'Save changes' : 'Add application'}
-                </button>
+            <div className="form-actions">
                 <button type="button" className="btn-secondary" onClick={onCancel} disabled={saving}>
                     Cancel
+                </button>
+                <button type="submit" className="btn-primary" disabled={saving}>
+                    {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add application'}
                 </button>
             </div>
         </form>

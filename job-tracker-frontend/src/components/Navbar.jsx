@@ -15,7 +15,11 @@ function Navbar() {
             <Link to="/dashboard">Job Tracker</Link>
             <div className="links">
                 {isLoggedIn ? (
-                    <button onClick={handleLogout} className="btn-secondary">Logout</button>
+                    <>
+                        <Link to="/dashboard">Applications</Link>
+                        <Link to="/settings">Settings</Link>
+                        <button onClick={handleLogout} className="btn-secondary">Logout</button>
+                    </>
                 ) : (
                     <>
                         <Link to="/login">Login</Link>
