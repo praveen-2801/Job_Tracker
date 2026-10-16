@@ -12,7 +12,7 @@ const ACTIVITY_EVENTS = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchst
 function SessionTimeout() {
     const navigate = useNavigate();
     const [secondsLeft, setSecondsLeft] = useState(null);
-    const lastActivity = useRef(Date.now());
+    const lastActivity = useRef(0);
     const warningActive = useRef(false);
     const refreshing = useRef(false);
     const lastRefresh = useRef(0);
@@ -82,7 +82,6 @@ function SessionTimeout() {
 
         const id = window.setInterval(tick, 1000);
         return () => window.clearInterval(id);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [navigate]);
 
     const staySignedIn = () => {
