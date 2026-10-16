@@ -3,6 +3,6 @@ dist/
 .git/
 .gitignore
 *.log
-.env
-.env.*
+.env.development
+.env.development
 .DS_Store

@@ -10,3 +10,4 @@ job-tracker-frontend/.idea/
 
 # General
 .DS_Store
+.env
