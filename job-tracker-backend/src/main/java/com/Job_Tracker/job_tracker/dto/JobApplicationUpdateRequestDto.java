@@ -19,4 +19,6 @@ public class JobApplicationUpdateRequestDto {
     private LocalDate appliedDate;
 
     private String notes;
+
+    private LocalDate statusDate;
 }

@@ -1,13 +1,20 @@
 package com.Job_Tracker.job_tracker.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+import org.hibernate.annotations.BatchSize;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "applications")
+@Table(name = "applications",
+        indexes = @Index(name = "idx_applications_user", columnList = "user_id"))
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,10 +35,25 @@ public class JobApplication {
     @Column(nullable = false)
     private ApplicationStatus status;
 
+    // Date of the Applied stage (kept in sync with the first history row)
     private LocalDate appliedDate;
 
     @Column(length = 2000)
     private String notes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private User user;
+
+    // The journey: one row per stage, oldest first
+    @OneToMany(mappedBy = "application", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("eventDate ASC, id ASC")
+    @BatchSize(size = 50)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private List<ApplicationStatusHistory> history = new ArrayList<>();
 
     public boolean canTransitionTo(ApplicationStatus newStatus) {
         return switch (this.status) {

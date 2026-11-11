@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now(),
                 HttpStatus.CONFLICT.value(),
                 "Conflict",
-                "Username already exists"
+                "This request conflicts with existing data"
         );
         return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
@@ -68,9 +68,15 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
     }
-
-
-
-
+    @ExceptionHandler(InvalidDateException.class)
+    public ResponseEntity<ErrorResponseDto> handleInvalidDate(InvalidDateException ex) {
+        ErrorResponseDto error = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Bad Request",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
 
 }

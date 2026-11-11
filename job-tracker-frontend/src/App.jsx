@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom';
 import ThemeProvider from './theme/ThemeProvider';
 import ProtectedRoute from './components/ProtectedRoute';
 import SessionTimeout from './components/SessionTimeout';
@@ -12,21 +12,21 @@ function App() {
     return (
         <ThemeProvider>
             <BrowserRouter>
-                <SessionTimeout />
+                <SessionTimeout/>
                 <Routes>
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
+                    <Route path="/login" element={<Login/>}/>
+                    <Route path="/register" element={<Register/>}/>
                     <Route
                         element={
                             <ProtectedRoute>
-                                <Layout />
+                                <Layout/>
                             </ProtectedRoute>
                         }
                     >
-                        <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/settings" element={<Settings />} />
+                        <Route path="/dashboard" element={<Dashboard/>}/>
+                        <Route path="/settings" element={<Settings/>}/>
                     </Route>
-                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
                 </Routes>
             </BrowserRouter>
         </ThemeProvider>

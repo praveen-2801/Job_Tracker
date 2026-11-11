@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Fragment, useEffect, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
 import api from '../api/axiosConfig';
 import ApplicationForm from '../components/ApplicationForm';
+import ApplicationWorkflow from '../components/ApplicationWorkflow';
 import Modal from '../components/Modal';
 import { STATUS_LABELS, formatDate } from '../constants';
 
@@ -18,6 +19,7 @@ function Dashboard() {
     const [reloadKey, setReloadKey] = useState(0);
     const [formState, setFormState] = useState(null); // { app: <application, or null for a new one> }
     const [pendingDelete, setPendingDelete] = useState(null);
+    const [expandedId, setExpandedId] = useState(null); // application whose journey is open
     const [toast, setToast] = useState('');
 
     useEffect(() => {
@@ -123,6 +125,7 @@ function Dashboard() {
                 <table className="data-table">
                     <thead>
                     <tr>
+                        <th className="expand-col" aria-label="Journey" />
                         <th>Company</th>
                         <th>Role</th>
                         <th>Status</th>
@@ -131,45 +134,76 @@ function Dashboard() {
                     </tr>
                     </thead>
                     <tbody>
-                    {applications.map((app) => (
-                        <tr key={app.id}>
-                            <td>
-                                <div className="cell-company">
-                                    <span className="co-mark">{app.companyName?.charAt(0).toUpperCase()}</span>
-                                    {app.companyName}
-                                </div>
-                            </td>
-                            <td>{app.roleTitle}</td>
-                            <td>
-                                    <span className={`status-badge status-${app.status}`}>
-                                        {STATUS_LABELS[app.status] ?? app.status}
-                                    </span>
-                            </td>
-                            <td>{formatDate(app.appliedDate)}</td>
-                            <td>
-                                <div className="row-actions">
-                                    <button
-                                        type="button"
-                                        className="icon-btn"
-                                        aria-label={`Edit ${app.roleTitle}`}
-                                        title="Edit"
-                                        onClick={() => setFormState({ app })}
-                                    >
-                                        <Pencil size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="icon-btn danger"
-                                        aria-label={`Delete ${app.roleTitle}`}
-                                        title="Delete"
-                                        onClick={() => setPendingDelete(app)}
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
+                    {applications.map((app) => {
+                        const isOpen = expandedId === app.id;
+                        return (
+                            <Fragment key={app.id}>
+                                <tr>
+                                    <td className="expand-col">
+                                        <button
+                                            type="button"
+                                            className="icon-btn"
+                                            aria-expanded={isOpen}
+                                            aria-controls={`journey-${app.id}`}
+                                            aria-label={`${isOpen ? 'Hide' : 'Show'} journey for ${app.roleTitle}`}
+                                            title="Journey"
+                                            onClick={() => setExpandedId(isOpen ? null : app.id)}
+                                        >
+                                            {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <div className="cell-company">
+                                            <span className="co-mark">{app.companyName?.charAt(0).toUpperCase()}</span>
+                                            {app.companyName}
+                                        </div>
+                                    </td>
+                                    <td>{app.roleTitle}</td>
+                                    <td>
+                                        <span className={`status-badge status-${app.status}`}>
+                                            {STATUS_LABELS[app.status] ?? app.status}
+                                        </span>
+                                    </td>
+                                    <td>{formatDate(app.appliedDate)}</td>
+                                    <td>
+                                        <div className="row-actions">
+                                            <button
+                                                type="button"
+                                                className="icon-btn"
+                                                aria-label={`Edit ${app.roleTitle}`}
+                                                title="Edit"
+                                                onClick={() => setFormState({ app })}
+                                            >
+                                                <Pencil size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="icon-btn danger"
+                                                aria-label={`Delete ${app.roleTitle}`}
+                                                title="Delete"
+                                                onClick={() => setPendingDelete(app)}
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {isOpen && (
+                                    <tr className="journey-row" id={`journey-${app.id}`}>
+                                        <td colSpan={6}>
+                                            <ApplicationWorkflow
+                                                app={app}
+                                                onMoved={(message) => {
+                                                    reload();
+                                                    showToast(message);
+                                                }}
+                                            />
+                                        </td>
+                                    </tr>
+                                )}
+                            </Fragment>
+                        );
+                    })}
                     </tbody>
                 </table>
             )}
@@ -207,7 +241,13 @@ function Dashboard() {
                         <ApplicationForm
                             existingApp={formState.app}
                             companies={companies}
-                            onCompanyCreated={(company) => setCompanies((prev) => [...prev, company])}
+                            onCompanyCreated={(company) =>
+                                setCompanies((prev) =>
+                                    prev.some((c) => c.id === company.id)
+                                        ? prev
+                                        : [...prev, company].sort((a, b) => a.name.localeCompare(b.name))
+                                )
+                            }
                             onCancel={close}
                             onSaved={() => {
                                 close();
@@ -224,7 +264,7 @@ function Dashboard() {
                     {(close) => (
                         <>
                             <p className="muted">
-                                This permanently removes {pendingDelete.roleTitle} at {pendingDelete.companyName}.
+                                This permanently removes {pendingDelete.roleTitle} at {pendingDelete.companyName}, along with its journey and any interview rounds.
                             </p>
                             <div className="modal-actions">
                                 <button type="button" className="btn-secondary" onClick={close}>Cancel</button>

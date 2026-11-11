@@ -25,6 +25,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.Job_Tracker.job_tracker.service.DefaultCompanyService;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -37,6 +41,7 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordPolicyValidator passwordPolicyValidator;
+    private final DefaultCompanyService defaultCompanyService;
 
     // ========================= REGISTRATION =========================
 
@@ -81,6 +86,14 @@ public class AuthService {
             userRepository.save(user);
         } catch (DataIntegrityViolationException ex) {
             throw new DuplicateUserException("Username or email is already registered", Map.of());
+        }
+
+        // 7. Give the new user the well-known companies. A failure here must not break registration;
+        //    the startup sync adds anything that was missed.
+        try {
+            defaultCompanyService.ensureDefaultsFor(user);
+        } catch (RuntimeException ex) {
+            log.warn("Could not add default companies for {}", user.getUsername(), ex);
         }
 
         return new AuthResponseDto(jwtUtil.generateToken(user.getUsername()));
@@ -163,7 +176,7 @@ public class AuthService {
             user.setFailedLoginAttempts(0);
             userRepository.save(user);
         }
-        return new AuthResponseDto(jwtUtil.generateToken(username));
+        return new AuthResponseDto(jwtUtil.generateToken(user.getUsername()));
     }
 
     private void registerFailedAttempt(User user) {

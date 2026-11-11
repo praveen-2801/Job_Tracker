@@ -1,6 +1,5 @@
 package com.Job_Tracker.job_tracker.controller;
 
-
 import com.Job_Tracker.job_tracker.dto.JobApplicationRequestDto;
 import com.Job_Tracker.job_tracker.dto.JobApplicationResponseDto;
 import com.Job_Tracker.job_tracker.dto.JobApplicationUpdateRequestDto;
@@ -42,6 +41,11 @@ public class JobApplicationController {
     public ResponseEntity<JobApplicationResponseDto> update(@PathVariable Long id,
                                                             @Valid @RequestBody JobApplicationUpdateRequestDto dto) {
         return ResponseEntity.ok(applicationService.update(id, dto));
+    }
+
+    @PostMapping("/{id}/undo")
+    public ResponseEntity<JobApplicationResponseDto> undoLastMove(@PathVariable Long id) {
+        return ResponseEntity.ok(applicationService.undoLastMove(id));
     }
 
     @DeleteMapping("/{id}")
