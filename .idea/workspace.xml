@@ -4,19 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="19851694-3828-433c-ad43-0c6348417b25" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/job-tracker-frontend/src/components/ApplicationJourney.jsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/job-tracker-frontend/src/components/ApplicationWorkflow.jsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/job-tracker-frontend/src/stageDates.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/App.css" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/App.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/App.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/components/ApplicationForm.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/components/ApplicationForm.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/components/SessionTimeout.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/components/SessionTimeout.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/index.css" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/index.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/job-tracker-frontend/src/pages/Dashboard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/job-tracker-frontend/src/pages/Dashboard.jsx" afterDir="false" />
-    </list>
+    <list default="true" id="19851694-3828-433c-ad43-0c6348417b25" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

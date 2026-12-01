@@ -1,0 +1,6 @@
+spring:
+  jpa:
+    show-sql: false          # no SQL spam in production logs
+  datasource:
+    hikari:
+      maximum-pool-size: 5   # small pool: free databases allow few connections
