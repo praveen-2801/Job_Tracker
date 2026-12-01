@@ -5,7 +5,9 @@ import com.Job_Tracker.job_tracker.dto.JobApplicationResponseDto;
 import com.Job_Tracker.job_tracker.entity.*;
 import com.Job_Tracker.job_tracker.exception.ResourceNotFoundException;
 import com.Job_Tracker.job_tracker.repository.CompanyRepository;
+import com.Job_Tracker.job_tracker.repository.InterviewRoundRepository;
 import com.Job_Tracker.job_tracker.repository.JobApplicationRepository;
+import com.Job_Tracker.job_tracker.security.CurrentUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,16 +19,31 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class JobApplicationServiceTest {
 
+    private static final String USERNAME = "testuser";
+
+    // One @Mock for every constructor parameter of JobApplicationService.
+    // If you add a new dependency to the service later, add its @Mock here too.
     @Mock
     private JobApplicationRepository applicationRepository;
 
     @Mock
     private CompanyRepository companyRepository;
+
+    @Mock
+    private InterviewRoundRepository interviewRoundRepository;
+
+    @Mock
+    private CurrentUser currentUser;
+
+    @Mock
+    private User user;
 
     @InjectMocks
     private JobApplicationService applicationService;
@@ -36,6 +53,10 @@ class JobApplicationServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Every test in this class reaches currentUser.username(), so one shared stub is safe
+        // (strict mode only complains about stubs that a test never uses).
+        when(currentUser.username()).thenReturn(USERNAME);
+
         company = new Company();
         company.setId(1L);
         company.setName("Acme Corp");
@@ -45,7 +66,7 @@ class JobApplicationServiceTest {
         application.setCompany(company);
         application.setRoleTitle("Backend Developer");
         application.setStatus(ApplicationStatus.APPLIED);
-        application.setAppliedDate(LocalDate.of(2026, 9, 1));
+        application.setAppliedDate(LocalDate.now());
     }
 
     @Test
@@ -54,9 +75,10 @@ class JobApplicationServiceTest {
         dto.setCompanyId(1L);
         dto.setRoleTitle("Backend Developer");
         dto.setStatus(ApplicationStatus.APPLIED);
-        dto.setAppliedDate(LocalDate.of(2026, 9, 1));
+        dto.setAppliedDate(LocalDate.now());   // the service only accepts today +/- 1 day
 
-        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyRepository.findByIdAndUserUsername(1L, USERNAME)).thenReturn(Optional.of(company));
+        when(currentUser.entity()).thenReturn(user);
         when(applicationRepository.save(any(JobApplication.class))).thenReturn(application);
 
         JobApplicationResponseDto result = applicationService.create(dto);
@@ -71,7 +93,8 @@ class JobApplicationServiceTest {
         JobApplicationRequestDto dto = new JobApplicationRequestDto();
         dto.setCompanyId(999L);
 
-        when(companyRepository.findById(999L)).thenReturn(Optional.empty());
+        // Company lookup is scoped to the logged-in user, so "not found" also covers another user's company
+        when(companyRepository.findByIdAndUserUsername(999L, USERNAME)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> applicationService.create(dto));
         verify(applicationRepository, never()).save(any());
@@ -79,7 +102,7 @@ class JobApplicationServiceTest {
 
     @Test
     void getByIdReturnsDtoWhenFound() {
-        when(applicationRepository.findById(1L)).thenReturn(Optional.of(application));
+        when(applicationRepository.findByIdAndUserUsername(1L, USERNAME)).thenReturn(Optional.of(application));
 
         JobApplicationResponseDto result = applicationService.getById(1L);
 
@@ -89,25 +112,31 @@ class JobApplicationServiceTest {
 
     @Test
     void getByIdThrowsWhenNotFound() {
-        when(applicationRepository.findById(42L)).thenReturn(Optional.empty());
+        when(applicationRepository.findByIdAndUserUsername(42L, USERNAME)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> applicationService.getById(42L));
     }
 
     @Test
     void deleteThrowsWhenNotFound() {
-        when(applicationRepository.existsById(42L)).thenReturn(false);
+        when(applicationRepository.findByIdAndUserUsername(42L, USERNAME)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> applicationService.delete(42L));
-        verify(applicationRepository, never()).deleteById(any());
+
+        // Nothing may be deleted when the application isn't found for this user
+        verify(interviewRoundRepository, never()).deleteByApplicationId(anyLong());
+        verify(applicationRepository, never()).delete(any());
     }
 
     @Test
-    void deleteCallsRepositoryWhenExists() {
-        when(applicationRepository.existsById(1L)).thenReturn(true);
+    void deleteRemovesRoundsThenApplicationWhenOwned() {
+        when(applicationRepository.findByIdAndUserUsername(1L, USERNAME)).thenReturn(Optional.of(application));
 
         applicationService.delete(1L);
 
-        verify(applicationRepository, times(1)).deleteById(1L);
+        // Order matters: interview rounds point at the application, so they must go first
+        var order = inOrder(interviewRoundRepository, applicationRepository);
+        order.verify(interviewRoundRepository).deleteByApplicationId(1L);
+        order.verify(applicationRepository).delete(application);
     }
 }
