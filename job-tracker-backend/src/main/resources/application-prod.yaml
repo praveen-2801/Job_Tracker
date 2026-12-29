@@ -1,6 +1,20 @@
 spring:
   jpa:
-    show-sql: false          # no SQL spam in production logs
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
   datasource:
     hikari:
-      maximum-pool-size: 5   # small pool: free databases allow few connections
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: false

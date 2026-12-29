@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import io.jsonwebtoken.JwtException;
 
 @Slf4j
 @Component
@@ -58,9 +59,14 @@ public class JwtUtil {
 
     public boolean isTokenValid(String token) {
         try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
+            Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token);
+
             return true;
-        } catch (Exception e) {
+
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
     }
