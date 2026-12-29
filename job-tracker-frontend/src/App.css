@@ -368,3 +368,4 @@ input:disabled, select:disabled, textarea:disabled { opacity: 0.65; cursor: not-
   .nav-item { flex-direction: column; gap: 2px; width: auto; padding: 6px 12px; font-size: 11px; }
   .page-container { padding-bottom: 110px; }
 }
+

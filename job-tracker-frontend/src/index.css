@@ -494,3 +494,205 @@ input:disabled, select:disabled, textarea:disabled { opacity: 0.65; cursor: not-
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
 @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
+
+/* ---------- Application journey (expandable row) ---------- */
+.data-table th.expand-col, .data-table td.expand-col { width: 44px; padding-right: 0; }
+
+.journey-row td { padding: 6px 16px 18px 60px; background: var(--fill); }
+.data-table tbody tr.journey-row:hover { background: var(--fill); }
+
+.journey { display: grid; gap: 16px; margin: 8px 0 0; padding: 0; list-style: none; }
+.journey-step { position: relative; display: flex; align-items: flex-start; gap: 12px; }
+.journey-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 18px;
+  bottom: -16px;
+  width: 2px;
+  background: var(--line);
+}
+.journey-dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; }
+.journey-dot.status-APPLIED { background: var(--c-applied); }
+.journey-dot.status-INTERVIEWING { background: var(--c-interviewing); }
+.journey-dot.status-OFFER { background: var(--c-offer); }
+.journey-dot.status-REJECTED { background: var(--c-rejected); }
+.journey-dot.status-WITHDRAWN { background: var(--c-withdrawn); }
+.journey-step.current .journey-dot { box-shadow: 0 0 0 4px var(--fill-hover); }
+
+.journey-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.journey-now {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.journey-date { display: block; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 640px) { .journey-row td { padding-left: 16px; } }
+
+/* ---------- Application workflow (journey dropdown) ---------- */
+.workflow { display: grid; gap: 16px; }
+.wf-hint { font-size: 13px; color: var(--muted); }
+
+.wf-board { display: grid; grid-template-columns: minmax(0, 3fr) minmax(150px, 1fr); gap: 14px; }
+.wf-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.wf-close { display: grid; gap: 10px; align-content: stretch; }
+
+.wf-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+.wf-track .wf-stage + .wf-stage::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 28px;
+  width: 14px;
+  height: 2px;
+  background: var(--line);
+}
+.wf-stage-name { font-size: 14px; font-weight: 700; }
+.wf-stage-date { font-size: 13px; color: var(--muted); }
+
+.wf-stage.done { border-color: color-mix(in srgb, var(--c-offer) 45%, var(--line)); }
+.wf-stage.done .wf-stage-name::before { content: '✓ '; color: var(--c-offer); }
+.wf-stage.current { border-color: var(--accent); background: var(--info-bg); }
+.wf-stage.current.wf-REJECTED { border-color: var(--c-rejected); background: var(--bg-rejected); }
+.wf-stage.current.wf-WITHDRAWN { border-color: var(--c-withdrawn); background: var(--bg-withdrawn); }
+.wf-stage.upcoming { opacity: 0.55; border-style: dashed; }
+
+/* While dragging: legal stages glow, the others fade */
+.wf-stage.can-drop { opacity: 1; border-style: dashed; border-color: var(--accent); }
+.wf-stage.no-drop { opacity: 0.35; }
+.wf-stage.over { background: var(--info-bg); border-style: solid; transform: scale(1.02); }
+.wf-drop-hint { margin-top: auto; font-size: 12px; font-weight: 600; color: var(--accent); }
+
+.wf-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--solid);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+}
+.wf-card span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-card svg { flex: none; color: var(--muted); }
+.wf-card.movable { cursor: grab; }
+.wf-card.movable:active { cursor: grabbing; }
+
+.wf-confirm {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass-strong);
+}
+.wf-confirm h4 { margin: 0; font-size: 15px; }
+.wf-confirm .field-group { margin-bottom: 0; }
+.wf-confirm .error-banner { margin-bottom: 0; }
+.wf-confirm-actions { display: flex; gap: 10px; }
+
+.wf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.wf-actions .btn-secondary { padding: 6px 12px; font-size: 13px; }
+
+@media (max-width: 760px) {
+  .wf-board, .wf-track { grid-template-columns: 1fr; }
+  .wf-track .wf-stage + .wf-stage::before { display: none; }
+  .wf-close { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- Auth forms: validation, password field, checklist ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.field-error { margin: 6px 0 0; font-size: 13px; color: var(--danger); }
+.field-success { margin: 6px 0 0; font-size: 13px; color: var(--c-offer); }
+
+input[aria-invalid='true'] { border-color: var(--danger); }
+input[aria-invalid='true']:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.warning-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--bg-interviewing);
+  color: var(--c-interviewing);
+}
+
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 68px; }
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.password-toggle:hover { background: var(--fill); }
+
+.pw-checklist { margin-top: 10px; }
+.strength { height: 4px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.strength-bar { height: 100%; width: 0; border-radius: inherit; transition: width 0.25s ease, background-color 0.25s ease; }
+.strength-bar.weak { background: var(--danger); }
+.strength-bar.fair { background: var(--c-interviewing); }
+.strength-bar.good { background: var(--c-offer); }
+.strength-label { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.pw-rules { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.pw-rules li { display: flex; align-items: center; gap: 8px; color: var(--muted); transition: color 0.2s ease; }
+.pw-rules li.met { color: var(--c-offer); }
+.pw-rules .mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fill-hover);
+  font-size: 10px;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+.pw-rules li.met .mark { background: var(--bg-offer); }
+
+.wf-undo { margin-left: auto; }
+.wf-confirm .field-hint { margin: 0; }

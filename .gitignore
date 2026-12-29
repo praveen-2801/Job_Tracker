@@ -11,3 +11,8 @@ job-tracker-frontend/.idea/
 # General
 .DS_Store
 .env
+.env.*
+!.env.example
+
+# Local database backups
+backups/

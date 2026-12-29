@@ -33,6 +33,8 @@ function SessionTimeout() {
 
     // Track user activity. While the warning is showing, only the button counts.
     useEffect(() => {
+        lastActivity.current = Date.now(); // start the idle timer when the component mounts
+
         const onActivity = () => {
             if (!warningActive.current) lastActivity.current = Date.now();
         };
